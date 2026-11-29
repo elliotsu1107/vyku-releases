@@ -8,6 +8,23 @@
 
 ---
 
+## [0.19.0] - 2026-11-15
+
+### Fixed
+
+- **Unrecognised categories are no longer silent**: a category name that could not be resolved used to be **silently filed under "Digital" with no trace** during plain-CSV and batch imports. It is still placed in the default category as before, but the result now states how many rows were affected, exposed as the new `categoryFallback` field.
+- **Export → import round-trips**: the plain CSV export used a different column order from the import template, so the app's own export could not be imported back. Export and import now share a single column order, locked by a round-trip test (files in the old order are still rejected explicitly).
+- **The free-tier quota applies to every import entry point**: previously only the batch importer enforced the 50-row limit, so plain CSV and JSON imports bypassed it. All three entry points now share the same check.
+- **Wording of import error line numbers**: "line N" became "data row N" — CSV decoding cannot recover physical line numbers, so an honest label beats a wrong one.
+
+### Engineering
+
+- Extracted the plain-export row builder into the pure function `ImportExportService.buildCsvContent`, which is unit-testable.
+- Added the missing visibility annotation for a test-injection parameter (`AttachmentService.paths`).
+- Six new tests (two category-fallback, two quota, one export round-trip, one theme-switch state); the suite grew from 394 to **400** cases.
+- Each of the three key fixes passed a **mutation check**.
+- Recorded and verified that "switching the theme does not clear forms, search or scroll" — that outstanding item **does not exist**.
+
 ## [0.18.1] - 2026-11-07
 
 ### Added
